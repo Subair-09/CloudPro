@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 350" width="100%" height="auto" role="img" aria-label="CloudPro Two-Phase Provisioning Lifecycle">
+  <defs>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="flow-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="flow-arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="350" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <text x="32" y="36" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#0F172A">Two-Phase Provisioning &amp; Governance Lifecycle</text>
+  <text x="32" y="56" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#64748B">Every infrastructure change passes policy validation, Terraform planning review, and explicit apply authorization</text>
+
+  <!-- Step 1 -->
+  <rect x="28" y="82" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="28" y="82" width="160" height="32" rx="12" fill="#2563EB"/>
+  <text x="108" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">1. Request</text>
+  <text x="40" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Developer Submits</text>
+  <text x="40" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Selects EC2, S3 or RDS</text>
+  <text x="40" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Region, SKU &amp; Storage</text>
+  <text x="40" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">POST /api/requests</text>
+  <rect x="40" y="218" width="136" height="24" rx="6" fill="#EFF6FF"/>
+  <text x="108" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#1D4ED8">JWT RBAC Checked</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="188" y1="168" x2="210" y2="168" stroke="#2563EB" stroke-width="2" marker-end="url(#flow-arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="212" y="82" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="212" y="82" width="160" height="32" rx="12" fill="#1D4ED8"/>
+  <text x="292" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">2. Validate</text>
+  <text x="224" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">FastAPI Guardrails</text>
+  <text x="224" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Checks env quotas,</text>
+  <text x="224" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">dev limits &amp; S3 tiers</text>
+  <text x="224" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Persisted in Supabase</text>
+  <rect x="224" y="218" width="136" height="24" rx="6" fill="#FEF3C7"/>
+  <text x="292" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#B45309">PENDING_APPROVAL</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="372" y1="168" x2="394" y2="168" stroke="#2563EB" stroke-width="2" marker-end="url(#flow-arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="396" y="82" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <rect x="396" y="82" width="160" height="32" rx="12" fill="#7C3AED"/>
+  <text x="476" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">3. Plan Phase</text>
+  <text x="408" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Admin Approves Plan</text>
+  <text x="408" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Atomic DEP-YYYY job</text>
+  <text x="408" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">terraform init + plan</text>
+  <text x="408" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Safe retry if transient</text>
+  <rect x="408" y="218" width="136" height="24" rx="6" fill="#F3E8FF"/>
+  <text x="476" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#6D28D9">PLAN_REVIEW Gate</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="556" y1="168" x2="578" y2="168" stroke="#7C3AED" stroke-width="2" marker-end="url(#flow-arrow-purple)"/>
+
+  <!-- Step 4 -->
+  <rect x="580" y="82" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <rect x="580" y="82" width="160" height="32" rx="12" fill="#5B21B6"/>
+  <text x="660" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">4. Apply Gate</text>
+  <text x="592" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Admin Authorizes</text>
+  <text x="592" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Inspects tfplan diff</text>
+  <text x="592" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">POST /apply or /cancel</text>
+  <text x="592" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Blocks blind apply retries</text>
+  <rect x="592" y="218" width="136" height="24" rx="6" fill="#EDE9FE"/>
+  <text x="660" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#5B21B6">APPLYING</text>
+
+  <!-- Arrow 4->5 -->
+  <line x1="740" y1="168" x2="762" y2="168" stroke="#059669" stroke-width="2" marker-end="url(#flow-arrow-emerald)"/>
+
+  <!-- Step 5 -->
+  <rect x="764" y="82" width="160" height="175" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+  <rect x="764" y="82" width="160" height="32" rx="12" fill="#059669"/>
+  <text x="844" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">5. AWS Provision</text>
+  <text x="776" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Resources Live</text>
+  <text x="776" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">EC2 / S3 / RDS + VPC</text>
+  <text x="776" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">CloudWatch Alarms</text>
+  <text x="776" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">ARNs &amp; IPs saved to DB</text>
+  <rect x="776" y="218" width="136" height="24" rx="6" fill="#D1FAE5"/>
+  <text x="844" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#065F46">DEPLOYED</text>
+
+  <!-- Arrow 5->6 -->
+  <line x1="924" y1="168" x2="946" y2="168" stroke="#059669" stroke-width="2" marker-end="url(#flow-arrow-emerald)"/>
+
+  <!-- Step 6 -->
+  <rect x="948" y="82" width="144" height="175" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="948" y="82" width="144" height="32" rx="12" fill="#0F172A"/>
+  <text x="1020" y="102" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">6. Observe &amp; Sync</text>
+  <text x="960" y="136" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F172A">Continuous Ops</text>
+  <text x="960" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">CloudWatch Metrics</text>
+  <text x="960" y="174" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Cost &amp; Guardrail Scans</text>
+  <text x="960" y="194" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">AWS Drift Sync Check</text>
+  <rect x="960" y="218" width="120" height="24" rx="6" fill="#FEE2E2"/>
+  <text x="1020" y="234" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#B91C1C">terraform destroy</text>
+
+  <!-- Bottom Safety Strip -->
+  <rect x="28" y="278" width="1064" height="48" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="48" y="307" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E3A8A">Safety Guarantees:   Atomic Approval + Job Creation   •   Isolated State Keys per Deployment   •   Secret-Redacted Logs   •   Immutable Audit Trail in Supabase</text>
+</svg>

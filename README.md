@@ -31,64 +31,9 @@ Engineering teams lose velocity when developers wait on manual tickets for basic
 
 ## System Architecture
 
-```mermaid
-flowchart TB
-    subgraph Client["Web Portals (React + TypeScript + Tailwind)"]
-        DevUI["Developer Portal (/login)"]
-        AdminUI["Super Admin Console (/admin/login)"]
-    end
-
-    subgraph API["FastAPI Control Plane (Python)"]
-        Auth["Auth & RBAC (JWT + First-Login Reset)"]
-        Policy["Policy & Quota Validator"]
-        Monitor["Monitoring, Cost & Security Services"]
-        Sync["AWS Drift Sync & Destroy Service"]
-    end
-
-    subgraph Data["Persistence & Async Queue"]
-        DB[("Supabase Managed PostgreSQL\n(SQLAlchemy + Alembic 0001-0004)")]
-        Worker["Background Worker / Celery + Redis"]
-    end
-
-    subgraph IaC["Terraform Runner (Isolated Job Workspaces)"]
-        TF["fmt -> init -> validate -> plan -> apply / destroy"]
-        Modules["Modules: ec2 | s3 | rds | networking | monitoring"]
-    end
-
-    subgraph AWS["Amazon Web Services"]
-        Compute["EC2 / VPC / Security Groups"]
-        Storage["S3 Buckets"]
-        RDS["RDS Databases"]
-        Obs["CloudWatch Metrics, Logs, Alarms & SNS"]
-        Billing["Cost Explorer & Budgets"]
-    end
-
-    subgraph CICD["GitHub Actions CI/CD"]
-        Checks["Lint, TypeScript, 33 Pytest Tests, Trivy/IaC Scan"]
-        OIDC["AWS OIDC (Keyless Deploy Workflows)"]
-    end
-
-    DevUI -->|HTTPS + JWT| Auth
-    AdminUI -->|HTTPS + JWT| Auth
-    Auth --> Policy
-    Policy --> DB
-    AdminUI -->|Approve Request| Worker
-    Worker --> TF
-    TF --> Modules
-    Modules -->|Provision & Tag| Compute
-    Modules -->|Provision & Tag| Storage
-    Modules -->|Provision & Tag| RDS
-    Modules -->|Alarms & Logs| Obs
-    Monitor -->|boto3 Metrics| Obs
-    Monitor -->|Billing API| Billing
-    Sync -->|Describe / Destroy| Compute
-    Sync -->|Head / Destroy| Storage
-    Sync -->|Describe / Destroy| RDS
-    API --> DB
-    CICD -->|Verify & Build| API
-    CICD -->|Verify & Build| Client
-    OIDC -->|Short-Lived STS Credentials| AWS
-```
+<p align="center">
+  <img src="./docs/assets/system-architecture.svg" alt="CloudPro End-to-End Platform Architecture" width="100%" />
+</p>
 
 ---
 
@@ -96,37 +41,9 @@ flowchart TB
 
 Rather than blindly executing `terraform apply` upon approval, CloudPro enforces an explicit **`PLAN_REVIEW`** gate and full auditability from request to teardown:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Dev as Engineer
-    participant UI as React Portal
-    participant API as FastAPI Backend
-    participant DB as Supabase Postgres
-    actor Admin as Super Admin
-    participant TF as Terraform Worker
-    participant AWS as AWS Cloud
-
-    Dev->>UI: Submit EC2 / S3 / RDS Request
-    UI->>API: POST /api/requests
-    API->>API: Validate Region, SKU, Storage & Per-Dev Quota
-    API->>DB: Save Request (PENDING_APPROVAL) + Audit Log
-
-    Admin->>UI: Review Pending Request
-    UI->>API: PATCH /api/admin/requests/{id}/approve
-    API->>API: Re-validate Latest Policies
-    API->>DB: Atomic Commit (APPROVED + DEP-YYYY-NNNN QUEUED)
-    API->>TF: Dispatch Plan Phase
-    TF->>AWS: terraform init, validate & plan
-    TF->>DB: Save tfplan Summary -> Status: PLAN_REVIEW
-
-    Admin->>UI: Inspect Plan & Authorize Apply
-    UI->>API: POST /api/admin/deployments/{id}/apply
-    TF->>AWS: terraform apply (Isolated State)
-    AWS-->>TF: Instance ID / ARN / Private IP / Endpoint
-    TF->>DB: Persist Resource Inventory -> Status: DEPLOYED
-    UI-->>Dev: Live Resource Details & CloudWatch Metrics
-```
+<p align="center">
+  <img src="./docs/assets/provisioning-lifecycle.svg" alt="CloudPro Two-Phase Provisioning and Governance Lifecycle" width="100%" />
+</p>
 
 ---
 
