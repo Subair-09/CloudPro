@@ -1,0 +1,10 @@
+aws_region              = "eu-west-1"
+environment             = "Staging"
+application_name        = "stg-sample-bucket"
+resource_type           = "S3"
+storage_size_gb         = 100
+enable_rds_provisioning = false
+tags = {
+  Owner      = "platform-team"
+  CostCenter = "eng-staging"
+}

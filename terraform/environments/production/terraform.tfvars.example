@@ -1,0 +1,12 @@
+aws_region              = "us-east-1"
+environment             = "Production"
+application_name        = "prod-sample-service"
+resource_type           = "EC2"
+instance_type           = "m6i.large"
+storage_size_gb         = 80
+enable_public_ip        = false
+enable_rds_provisioning = false
+tags = {
+  Owner      = "platform-team"
+  CostCenter = "eng-prod"
+}

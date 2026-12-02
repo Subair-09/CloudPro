@@ -1,0 +1,161 @@
+name: Docker Build & Security Scan
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "nginx.conf"
+      - ".dockerignore"
+      - "src/**"
+      - "backend/Dockerfile"
+      - "backend/app/**"
+      - "backend/requirements.txt"
+      - ".github/workflows/docker-build.yml"
+  push:
+    branches:
+      - main
+      - develop
+    tags:
+      - "v*"
+    paths:
+      - "Dockerfile"
+      - "backend/Dockerfile"
+      - "src/**"
+      - "backend/**"
+  workflow_call:
+    inputs:
+      push_images:
+        description: "Push scanned images to Amazon ECR (requires authorized deployment)"
+        required: false
+        type: boolean
+        default: false
+      environment:
+        description: "Optional deployment environment for OIDC authorization"
+        required: false
+        type: string
+        default: "development"
+    outputs:
+      image_tag:
+        description: "Resolved immutable image tag"
+        value: ${{ jobs.build-and-scan.outputs.image_tag }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-scan:
+    name: Build, Scan & Optional ECR Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image_tag: ${{ steps.meta_backend.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Configure AWS Credentials via OIDC (ECR push only)
+        if: ${{ inputs.push_images == true && vars.ECR_REGISTRY != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-west-1' }}
+
+      - name: Login to Amazon ECR (ECR push only)
+        if: ${{ inputs.push_images == true && vars.ECR_REGISTRY != '' }}
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Generate Frontend Image Metadata
+        id: meta_frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ vars.ECR_REGISTRY != '' && format('{0}/cloudpro-frontend', vars.ECR_REGISTRY) || 'cloudpro-frontend' }}
+          tags: |
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+            type=ref,event=branch
+
+      - name: Generate Backend Image Metadata
+        id: meta_backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ vars.ECR_REGISTRY != '' && format('{0}/cloudpro-backend', vars.ECR_REGISTRY) || 'cloudpro-backend' }}
+          tags: |
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+            type=ref,event=branch
+
+      - name: Build Frontend Docker Image (Local Scan Target)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          load: true
+          tags: cloudpro-frontend:ci-${{ github.sha }}
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || '/api' }}
+
+      - name: Build Backend Docker Image (Local Scan Target)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          push: false
+          load: true
+          tags: cloudpro-backend:ci-${{ github.sha }}
+
+      - name: Scan Frontend Image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: cloudpro-frontend:ci-${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Scan Backend Image (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: cloudpro-backend:ci-${{ github.sha }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+
+      - name: Push Frontend Image to Amazon ECR (Authorized Only)
+        if: ${{ inputs.push_images == true && vars.ECR_REGISTRY != '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta_frontend.outputs.tags }}
+          labels: ${{ steps.meta_frontend.outputs.labels }}
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || '/api' }}
+
+      - name: Push Backend Image to Amazon ECR (Authorized Only)
+        if: ${{ inputs.push_images == true && vars.ECR_REGISTRY != '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta_backend.outputs.tags }}
+          labels: ${{ steps.meta_backend.outputs.labels }}
+
+      - name: Record Docker Build Summary
+        if: always()
+        run: |
+          {
+            echo "### CloudPro Docker Build & Scan"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Push Authorized: \`${{ inputs.push_images }}\`"
+            echo "- Status: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

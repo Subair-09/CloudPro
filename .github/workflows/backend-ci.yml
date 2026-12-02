@@ -1,0 +1,76 @@
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "terraform/**"
+      - ".github/workflows/backend-ci.yml"
+  push:
+    branches:
+      - main
+      - develop
+      - "dev/**"
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality-and-tests:
+    name: Lint, Alembic Check & Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Setup Terraform (for runner validation tests)
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.5"
+
+      - name: Install backend dependencies & Ruff
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt ruff
+
+      - name: Run Ruff lint & syntax checks
+        run: ruff check app tests migrations
+
+      - name: Validate Alembic migrations against isolated test DB
+        env:
+          DATABASE_URL: sqlite:///./ci_alembic_test.db
+          JWT_SECRET_KEY: ${{ secrets.CI_TEST_JWT_SECRET || 'ci-ephemeral-test-jwt-secret-key-at-least-32-chars' }}
+        run: |
+          alembic upgrade head
+          alembic current
+          rm -f ci_alembic_test.db
+
+      - name: Run Pytest suite (Auth, RBAC, Validation, Approvals, Terraform)
+        env:
+          DATABASE_URL: sqlite:///./ci_pytest.db
+          JWT_SECRET_KEY: ${{ secrets.CI_TEST_JWT_SECRET || 'ci-ephemeral-test-jwt-secret-key-at-least-32-chars' }}
+        run: python -m pytest -v
+
+      - name: Record workflow status summary
+        if: always()
+        run: |
+          {
+            echo "### CloudPro Backend CI"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Status: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

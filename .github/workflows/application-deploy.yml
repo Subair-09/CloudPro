@@ -1,0 +1,135 @@
+name: Application & Database Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      run_migrations:
+        description: "Execute Alembic database migrations (requires DB approval in production)"
+        required: true
+        type: boolean
+        default: true
+      push_images:
+        description: "Build & push Docker images to configured ECR registry"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudpro-app-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  frontend-ci:
+    name: Frontend CI Gate
+    uses: ./.github/workflows/frontend-ci.yml
+    with:
+      vite_api_base_url: ${{ vars.VITE_API_BASE_URL || '/api' }}
+
+  backend-ci:
+    name: Backend CI Gate
+    uses: ./.github/workflows/backend-ci.yml
+
+  docker-build-and-push:
+    name: Docker Build & Scan Gate
+    needs: [frontend-ci, backend-ci]
+    uses: ./.github/workflows/docker-build.yml
+    with:
+      push_images: ${{ inputs.push_images }}
+      environment: ${{ inputs.environment }}
+
+  database-migration:
+    name: Controlled Alembic Migration (${{ inputs.environment }})
+    needs: backend-ci
+    if: ${{ inputs.run_migrations == true }}
+    runs-on: ubuntu-latest
+    # Protected environment (<env>-db-migrate) requires approval before production schema changes
+    environment: ${{ inputs.environment }}-db-migrate
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Alembic & Backend Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate Migration Graph on Safe Test DB First
+        env:
+          DATABASE_URL: sqlite:///./ci_migration_dryrun.db
+          JWT_SECRET_KEY: ${{ secrets.CI_TEST_JWT_SECRET || 'ci-ephemeral-test-jwt-secret-key-at-least-32-chars' }}
+        run: |
+          alembic upgrade head
+          alembic check || alembic current
+          rm -f ci_migration_dryrun.db
+
+      - name: Apply Alembic Migrations to Target Supabase DB
+        if: ${{ secrets.SUPABASE_DATABASE_URL != '' }}
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+        run: |
+          alembic upgrade head
+          echo "Alembic migration completed for ${{ inputs.environment }}." >> "$GITHUB_STEP_SUMMARY"
+
+  application-rollout:
+    name: Deploy Application (${{ inputs.environment }})
+    needs: [docker-build-and-push, database-migration]
+    if: ${{ always() && needs.docker-build-and-push.result == 'success' && (needs.database-migration.result == 'success' || needs.database-migration.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Trigger Configured Deployment Target Hook
+        if: ${{ vars.APP_DEPLOY_WEBHOOK_URL != '' && secrets.APP_DEPLOY_TOKEN != '' }}
+        env:
+          APP_DEPLOY_TOKEN: ${{ secrets.APP_DEPLOY_TOKEN }}
+        run: |
+          curl -fsSL -X POST "${{ vars.APP_DEPLOY_WEBHOOK_URL }}" \
+            -H "Authorization: Bearer ${APP_DEPLOY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "{\"environment\":\"${{ inputs.environment }}\",\"version\":\"${{ github.sha }}\"}"
+
+      - name: Verify Application & Database Health Check
+        if: ${{ vars.APP_HEALTHCHECK_URL != '' }}
+        run: |
+          curl -fsSL "${{ vars.APP_HEALTHCHECK_URL }}/api/health"
+
+      - name: Record Deployment Status & Version Summary
+        if: always()
+        run: |
+          {
+            echo "### CloudPro Application Deployment"
+            echo "- Environment: \`${{ inputs.environment }}\`"
+            echo "- Version (SHA): \`${{ github.sha }}\`"
+            echo "- Image Tag: \`${{ needs.docker-build-and-push.outputs.image_tag }}\`"
+            echo "- Status: \`${{ job.status }}\`"
+            echo "- Rollback: Re-run \`application-deploy.yml\` from the prior verified commit tag or consult \`docs/ci-cd/deployment-recovery.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"

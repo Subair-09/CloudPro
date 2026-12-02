@@ -1,0 +1,147 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  push:
+    branches:
+      - main
+      - develop
+      - "dev/**"
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  workflow_call:
+    inputs:
+      environment:
+        description: "Optional environment tfvars file to run plan check against"
+        required: false
+        type: string
+        default: "development"
+      run_remote_plan:
+        description: "Run remote AWS plan check when OIDC role & state bucket are configured"
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      AWS_ROLE_TO_ASSUME:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  terraform-validate:
+    name: Format, Init, Validate & Module Checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.5"
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Validate root Terraform stack
+        run: |
+          terraform init -backend=false -no-color
+          terraform validate -no-color
+
+      - name: Validate remote backend bootstrap stack
+        working-directory: terraform/backend
+        run: |
+          terraform init -backend=false -no-color
+          terraform validate -no-color
+
+      - name: Validate individual Terraform modules
+        run: |
+          for mod in modules/networking modules/ec2 modules/s3 modules/rds; do
+            echo "Validating $mod..."
+            terraform -chdir="$mod" init -backend=false -no-color
+            terraform -chdir="$mod" validate -no-color
+          done
+
+      - name: Verify environment tfvars examples exist
+        run: |
+          for env in development staging production; do
+            test -f "environments/$env/terraform.tfvars.example"
+          done
+
+  terraform-security-scan:
+    name: Terraform Security Scan (Trivy & Checkov)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Terraform misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "config"
+          scan-ref: "terraform"
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
+      - name: Run Checkov IaC policy scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform
+          framework: terraform
+          soft_fail: false
+          skip_check: CKV_AWS_144,CKV_AWS_145
+
+  terraform-plan-check:
+    name: Optional Terraform Plan Preview (No Apply)
+    needs: [terraform-validate, terraform-security-scan]
+    if: ${{ inputs.run_remote_plan == true && vars.TERRAFORM_STATE_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME || vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ vars.TERRAFORM_STATE_REGION || 'eu-west-1' }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.5"
+
+      - name: Generate Terraform Plan Artifact
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TERRAFORM_STATE_BUCKET }}" \
+            -backend-config="key=ci-checks/${{ inputs.environment }}/terraform.tfstate" \
+            -backend-config="region=${{ vars.TERRAFORM_STATE_REGION || 'eu-west-1' }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+          terraform plan -out=ci-check.tfplan -input=false -no-color \
+            -var-file="environments/${{ inputs.environment }}/terraform.tfvars.example"
+
+      - name: Upload Plan Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan-preview-${{ inputs.environment }}-${{ github.sha }}
+          path: terraform/ci-check.tfplan
+          retention-days: 3

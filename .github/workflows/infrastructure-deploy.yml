@@ -1,0 +1,172 @@
+name: Infrastructure Deployment (Controlled Terraform)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target AWS environment (production requires manual reviewer approval)"
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      deployment_id:
+        description: "CloudPro Deployment ID (e.g. DEP-2026-0001)"
+        required: true
+        type: string
+      aws_region:
+        description: "Approved AWS region"
+        required: true
+        default: "eu-west-1"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudpro-infra-${{ inputs.environment }}-${{ inputs.deployment_id }}
+  cancel-in-progress: false
+
+jobs:
+  pre-flight-ci:
+    name: Terraform Validation & Security Checks
+    uses: ./.github/workflows/terraform-ci.yml
+    with:
+      environment: ${{ inputs.environment }}
+      run_remote_plan: false
+
+  terraform-plan:
+    name: Generate Terraform Plan (${{ inputs.environment }})
+    needs: pre-flight-ci
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Record deployment start
+        run: |
+          {
+            echo "### CloudPro Infrastructure Plan"
+            echo "- Environment: \`${{ inputs.environment }}\`"
+            echo "- Deployment ID: \`${{ inputs.deployment_id }}\`"
+            echo "- Region: \`${{ inputs.aws_region }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required AWS OIDC & state configuration
+        run: |
+          if [ -z "${{ vars.AWS_TERRAFORM_ROLE_ARN }}" ] || [ -z "${{ vars.TERRAFORM_STATE_BUCKET }}" ]; then
+            echo "::error::Missing AWS_TERRAFORM_ROLE_ARN or TERRAFORM_STATE_BUCKET repository/environment variable."
+            exit 1
+          fi
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.5"
+
+      - name: Initialize Remote S3 State & Generate Plan
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TERRAFORM_STATE_BUCKET }}" \
+            -backend-config="key=deployments/${{ inputs.environment }}/ci/${{ inputs.deployment_id }}/terraform.tfstate" \
+            -backend-config="region=${{ vars.TERRAFORM_STATE_REGION || inputs.aws_region }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+
+          terraform plan -out=approved.tfplan -input=false -no-color \
+            -var-file="environments/${{ inputs.environment }}/terraform.tfvars.example"
+
+          sha256sum approved.tfplan > approved.tfplan.sha256
+          echo "Plan generated (SHA256 verified). Summary:" >> "$GITHUB_STEP_SUMMARY"
+          terraform show -no-color approved.tfplan | grep -E "^Plan:|^No changes" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload Plan & Checksum Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}-${{ inputs.deployment_id }}-${{ github.sha }}
+          path: |
+            terraform/approved.tfplan
+            terraform/approved.tfplan.sha256
+          retention-days: 5
+
+  terraform-apply:
+    name: Approve & Apply Plan (${{ inputs.environment }})
+    needs: terraform-plan
+    runs-on: ubuntu-latest
+    # Protected GitHub Environment (<env>-apply) enforces administrator approval gate
+    environment: ${{ inputs.environment }}-apply
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Approved Plan Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}-${{ inputs.deployment_id }}-${{ github.sha }}
+          path: terraform
+
+      - name: Verify Plan Artifact Integrity
+        run: sha256sum -c approved.tfplan.sha256
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.5"
+
+      - name: Re-initialize State, Reject Stale Plan & Apply Exact Approved Plan
+        run: |
+          terraform init -input=false -no-color \
+            -backend-config="bucket=${{ vars.TERRAFORM_STATE_BUCKET }}" \
+            -backend-config="key=deployments/${{ inputs.environment }}/ci/${{ inputs.deployment_id }}/terraform.tfstate" \
+            -backend-config="region=${{ vars.TERRAFORM_STATE_REGION || inputs.aws_region }}" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+
+          # Apply ONLY the exact approved binary plan file; Terraform automatically aborts if state serial drifted
+          terraform apply -input=false -no-color approved.tfplan
+
+      - name: Notify CloudPro Backend (Optional Authenticated Integration)
+        if: ${{ vars.CLOUDPRO_API_URL != '' && secrets.CLOUDPRO_CI_TOKEN != '' }}
+        env:
+          CLOUDPRO_CI_TOKEN: ${{ secrets.CLOUDPRO_CI_TOKEN }}
+        run: |
+          curl -fsSL -X GET "${{ vars.CLOUDPRO_API_URL }}/api/health" > /dev/null
+          echo "CloudPro API health verified post-apply (status recorded without logging credentials)."
+
+      - name: Record Deployment Outcome
+        if: always()
+        run: |
+          {
+            echo "### CloudPro Infrastructure Apply Result"
+            echo "- Environment: \`${{ inputs.environment }}\`"
+            echo "- Deployment ID: \`${{ inputs.deployment_id }}\`"
+            echo "- Outcome: \`${{ job.status }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

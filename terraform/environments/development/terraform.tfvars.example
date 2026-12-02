@@ -1,0 +1,12 @@
+aws_region              = "eu-west-1"
+environment             = "Development"
+application_name        = "dev-sample-worker"
+resource_type           = "EC2"
+instance_type           = "t3.micro"
+storage_size_gb         = 20
+enable_public_ip        = false
+enable_rds_provisioning = false
+tags = {
+  Owner      = "platform-team"
+  CostCenter = "eng-dev"
+}
