@@ -2,187 +2,108 @@
 
 # CloudPro
 
-### Self-Service AWS Cloud Infrastructure Provisioning, Governance & Observability Platform
+### Self-Service AWS Cloud Infrastructure Platform
 
-*An internal developer platform (IDP) that enables engineers to self-service AWS infrastructure (`EC2`, `S3`, `RDS`) through policy-enforced request validation, Super Admin approval gates, two-phase Terraform automation, live CloudWatch monitoring, and keyless GitHub Actions OIDC CI/CD.*
+**Request cloud servers, storage, and databases in minutes—with built-in approvals, security checks, and cost tracking.**
 
-[![React](https://img.shields.io/badge/React_19-TypeScript_%2B_Tailwind-2563EB?style=for-the-badge&logo=react&logoColor=white)](./src)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Python_%2B_SQLAlchemy-059669?style=for-the-badge&logo=fastapi&logoColor=white)](./backend)
-[![PostgreSQL](https://img.shields.io/badge/Supabase-Managed_PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)](./backend/migrations)
-[![Terraform](https://img.shields.io/badge/Terraform-Modular_AWS_IaC-7C3AED?style=for-the-badge&logo=terraform&logoColor=white)](./terraform)
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD_%2B_OIDC-111827?style=for-the-badge&logo=githubactions&logoColor=white)](./.github/workflows)
-
-[Architecture](#-system-architecture) • [Provisioning Flow](#-two-phase-provisioning-lifecycle) • [Engineering Highlights](#-engineering-highlights) • [Tech Stack](#-technology-stack) • [Quick Start](#-quick-start) • [Documentation](#-documentation)
+[![React](https://img.shields.io/badge/Frontend-React_%2B_TypeScript-2563EB?style=for-the-badge&logo=react&logoColor=white)](./src)
+[![FastAPI](https://img.shields.io/badge/Backend-Python_%2B_FastAPI-059669?style=for-the-badge&logo=fastapi&logoColor=white)](./backend)
+[![PostgreSQL](https://img.shields.io/badge/Database-Supabase_PostgreSQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)](./backend/migrations)
+[![Terraform](https://img.shields.io/badge/Automation-Terraform_%2B_AWS-7C3AED?style=for-the-badge&logo=terraform&logoColor=white)](./terraform)
+[![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-111827?style=for-the-badge&logo=githubactions&logoColor=white)](./.github/workflows)
 
 </div>
 
 ---
 
-## Why CloudPro?
+## What Problem Does CloudPro Solve?
 
-Engineering teams lose velocity when developers wait on manual tickets for basic cloud resources—yet giving direct AWS Console access creates unmonitored spend, public S3 buckets, and security drift.
+In many tech companies, developers who need a cloud server, file bucket, or database have to open a support ticket and wait days for a Cloud Engineer to set it up manually. On the other hand, giving every developer direct access to AWS often leads to security mistakes and unexpected cloud bills.
 
-**CloudPro** bridges speed and governance in one platform:
-* **Self-Service for Engineers:** Conditional request workflows for **EC2**, **S3**, and **RDS** with real-time deployment tracking, terminal logs, and live CloudWatch metrics.
-* **Control Plane for Platform Admins:** Server-side region/SKU/storage quotas, **Super Admin approval gates**, two-step Terraform **`plan` → `apply`** authorization, AWS drift sync, and one-click `terraform destroy` teardown.
-* **Security by Design:** Invite-only user onboarding with engineering role tags, mandatory first-login password resets, rotating JWT refresh tokens, automatic credential redaction in logs, and **keyless AWS OIDC** pipelines.
+**CloudPro solves both problems in one web application:**
+* **Developers** fill out a simple form to request AWS resources and watch the deployment happen step by step.
+* **Platform Administrators** review requests, enforce company budgets and limits, approve deployments, and monitor everything from one dashboard.
 
 ---
 
-## System Architecture
+## How It Works
+
+1. **Request:** A developer logs in and requests an **EC2 server**, **S3 storage bucket**, or **RDS database**.
+2. **Automatic Check:** CloudPro immediately checks company rules (approved regions, sizes, and user limits) and saves the request.
+3. **Admin Approval:** A Super Admin reviews the request and approves or rejects it.
+4. **Automated Cloud Build:** Once approved and confirmed, **Terraform** automatically builds the resources inside **AWS** and saves the live details back to the dashboard.
+5. **Monitor & Clean Up:** Admins and developers track resource health, security posture, and costs—and can safely shut down unused resources with one click.
+
+---
+
+## Architecture Overview
 
 <p align="center">
-  <img src="./docs/assets/system-architecture.svg" alt="CloudPro End-to-End Platform Architecture" width="100%" />
+  <img src="./docs/assets/system-architecture.svg" alt="CloudPro System Architecture" width="100%" />
+</p>
+
+## Step-by-Step Deployment Flow
+
+<p align="center">
+  <img src="./docs/assets/provisioning-lifecycle.svg" alt="CloudPro Deployment Flow" width="100%" />
 </p>
 
 ---
 
-## Two-Phase Provisioning Lifecycle
+## Key Features
 
-Rather than blindly executing `terraform apply` upon approval, CloudPro enforces an explicit **`PLAN_REVIEW`** gate and full auditability from request to teardown:
-
-<p align="center">
-  <img src="./docs/assets/provisioning-lifecycle.svg" alt="CloudPro Two-Phase Provisioning and Governance Lifecycle" width="100%" />
-</p>
-
----
-
-## Engineering Highlights
-
-| Area | What Was Engineered |
-|---|---|
-| **Two-Stage Terraform Safety** | Splits provisioning into `plan` → `PLAN_REVIEW` → explicit Admin `apply`. Bounded retries handle transient pre-apply errors, while apply-phase failures block blind retries (`HTTP 409`) and preserve state for investigation. |
-| **Isolated & Flexible State** | Generates unique state keys per deployment (`deployments/<env>/<app>/<dep_id>/terraform.tfstate`). Supports remote S3 backend (`use_lockfile = true`, `encrypt = true`) in production and isolated local state automatically when no state bucket is configured. |
-| **PostgreSQL Production Hardening** | Configured for Supabase Managed PostgreSQL with SSL (`sslmode=require`), PgBouncer pooler compatibility (`prepare_threshold=None`), atomic approval + job creation (`db.flush()` before child log inserts), and `PRAGMA foreign_keys=ON` enforced in tests. |
-| **Invite-Only Auth & Role Tags** | Zero public signup endpoints. Super Admins provision accounts with discipline tags (`Software Developer`, `Data Engineer`, `DevOps / SRE`, `ML Engineer`, etc.) and temporary passwords, locking platform routes (`HTTP 403`) until the user completes `/change-password` on first login. |
-| **Honest Telemetry & Cost Governance** | Queries live `AWS/EC2`, `CWAgent`, `AWS/RDS`, and `AWS/S3` metrics when enabled—returning `AWS_NOT_CONFIGURED` cleanly instead of fake charts. Separates SKU/storage estimates (`ESTIMATE`) from real **AWS Cost Explorer** billing (`AWS_COST_EXPLORER`). |
-| **Live AWS Drift Sync & Teardown** | `sync-aws` detects console-level deletions/stops via `ec2:DescribeInstances`, `s3:HeadBucket`, and `rds:DescribeDBInstances`, while Admin **Destroy** executes `terraform destroy` to clean up all underlying VPC/subnet/security resources without orphaned infrastructure. |
-| **Keyless CI/CD (7 Workflows)** | Reusable GitHub Actions pipelines validate frontend/backend code, `terraform fmt`/`validate`, security scans, and multi-stage non-root Docker builds, authenticating to AWS with short-lived **OIDC** tokens (`id-token: write`). |
+* **Two Dedicated Portals:** Separate sign-in experiences for **Developers** and **Super Admins**.
+* **Invite-Only Security:** Only users added by a Super Admin can log in, with role tags (e.g., *Software Developer*, *Data Engineer*, *DevOps*) and mandatory password changes on first login.
+* **Approval & Safety Gates:** No cloud resource is created without an administrator reviewing both the request and the planned AWS changes first.
+* **Live AWS Sync & Teardown:** Detects if resources were stopped or deleted directly in AWS, and allows admins to cleanly remove unused cloud resources from CloudPro.
+* **Monitoring, Costs & Audit Trail:** Tracks live AWS health metrics, alerts, monthly cost estimates vs. AWS billing, security checks, and a full activity history.
+* **Automated Testing & CI/CD:** Protected by automated tests (33 backend checks + frontend checks), Docker containers, and 7 GitHub Actions workflows.
 
 ---
 
-## Technology Stack
+## Technologies Used
 
-* **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Lucide React
-* **Backend:** Python, FastAPI, SQLAlchemy ORM, Pydantic v2, PyJWT, Passlib / bcrypt, `boto3`
-* **Database & Migrations:** Supabase Managed PostgreSQL (`psycopg` v3), Alembic (`0001`–`0004`)
-* **Async Execution:** Celery + Redis (plus threaded & eager local modes)
-* **Infrastructure as Code:** Terraform (`>= 1.10`), AWS Provider (`~> 5.0`), modular `ec2`, `s3`, `rds`, `networking`, `monitoring`
-* **DevOps & Containers:** Multi-stage non-root Dockerfiles, Nginx, Docker Compose, GitHub Actions (AWS OIDC)
-* **Verification:** Pytest (`33` backend tests), Node test runner (`3` frontend tests), Oxlint, TypeScript `tsc`, Terraform `fmt`/`validate`
+* **User Interface:** React, TypeScript, Tailwind CSS
+* **Backend API:** Python, FastAPI, SQLAlchemy, Alembic
+* **Database:** PostgreSQL (Supabase)
+* **Cloud & Automation:** AWS (EC2, S3, RDS, CloudWatch, SNS, Cost Explorer, IAM), Terraform
+* **DevOps & Testing:** Docker, GitHub Actions, Pytest
 
 ---
 
-## Repository Structure
+<details>
+<summary><strong>For Engineers: Local Setup, Running Tests & Technical Documentation</strong></summary>
 
-```text
-.
-├── .github/workflows/          # 7 reusable CI/CD workflows (frontend, backend, terraform, security, docker, deploy)
-├── backend/
-│   ├── app/
-│   │   ├── api/                # Routers: auth, requests, admin, developer, infrastructure, monitoring, health
-│   │   ├── core/               # Config, DB pooling/SSL, security, secret-redacting JSON logger, bootstrap seed
-│   │   ├── models/             # SQLAlchemy models (users, requests, deployments, resources, governance)
-│   │   ├── schemas/            # Pydantic validation contracts
-│   │   ├── services/           # Provisioning engine, Terraform runner/mapper, CloudWatch, Cost, Security, Sync
-│   │   └── worker/             # Celery app & task dispatchers
-│   ├── migrations/             # Alembic migrations (0001 through 0004)
-│   ├── tests/                  # 33 Pytest integration & governance tests (mocked AWS, enforced FKs)
-│   ├── .env.example            # Backend environment template (no secrets committed)
-│   └── Dockerfile              # Non-root multi-stage FastAPI container
-├── docs/
-│   ├── PROVISIONING_ARCHITECTURE.md
-│   ├── ci-cd/                  # AWS OIDC setup, Docker, Terraform deploy, recovery & workflow docs
-│   └── monitoring/             # CloudWatch setup, CWAgent config, IAM least-privilege policies, SNS, Budgets
-├── src/
-│   ├── components/             # AppShell, Sidebar, TopNav, status badges, confirm dialogs, terminal log viewer
-│   ├── constants/              # AWS region metadata
-│   ├── context/                # AuthContext & ToastContext
-│   ├── pages/                  # Login, First-Login Password Reset, Developer Portal & Super Admin Console
-│   ├── routes/                 # RBAC & first-login reset route guards
-│   └── services/               # Typed API client & domain services
-├── terraform/
-│   ├── modules/                # Reusable modules: ec2, s3, rds, networking, monitoring
-│   ├── environments/           # Environment variable templates
-│   ├── main.tf                 # Root module orchestration
-│   ├── providers.tf            # AWS provider & default resource tags
-│   └── versions.tf             # Provider constraints & remote S3 backend configuration
-├── docker-compose.yml          # Full local stack (PostgreSQL, Redis, FastAPI, Celery worker, Nginx)
-├── Dockerfile                  # Non-root multi-stage React + Nginx container
-└── .env.example                # Frontend environment template
-```
+### Quick Start
 
----
+1. **Backend (`backend/`)**
+   ```bash
+   cd backend
+   python -m venv .venv
+   pip install -r requirements.txt
+   cp .env.example .env
+   # Add your PostgreSQL DATABASE_URL and a 32+ char JWT_SECRET_KEY in backend/.env
+   alembic upgrade head
+   uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+   ```
 
-## Quick Start
+2. **Frontend (repo root)**
+   ```bash
+   cp .env.example .env.local
+   npm install
+   npm run dev
+   ```
 
-### 1. Backend Setup (FastAPI + PostgreSQL)
-```bash
-cd backend
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+3. **Run Automated Tests**
+   ```bash
+   cd backend && pytest -v
+   npm run lint && npx tsc -b --noEmit && npm test && npm run build
+   terraform fmt -check -recursive terraform
+   ```
 
-cp .env.example .env
-```
+### Technical Guides
+* [Provisioning Architecture](./docs/PROVISIONING_ARCHITECTURE.md)
+* [CI/CD & AWS OIDC Setup](./docs/ci-cd/github-actions-architecture.md) · [OIDC Guide](./docs/ci-cd/aws-oidc-setup.md)
+* [Monitoring, IAM Permissions & Cost Governance](./docs/monitoring/monitoring-architecture.md) · [IAM Policies](./docs/monitoring/iam-permissions.md)
 
-Configure `backend/.env`:
-```env
-DATABASE_URL=postgresql+psycopg://postgres:<url_encoded_password>@<pooler_host>:5432/postgres?sslmode=require
-JWT_SECRET_KEY=<at-least-32-random-characters>
-WORKER_DISPATCH_MODE=thread
-TERRAFORM_EXECUTION_MODE=real   # Use "mock" for local testing without AWS credentials
-SEED_ADMIN_EMAIL=admin@example.com
-SEED_ADMIN_PASSWORD=<strong-bootstrap-password>
-```
-> **Supabase IPv4 Tip:** Use the **Session Pooler** or **Transaction Pooler** URI from **Supabase → Connect**, and URL-encode special password characters (e.g., `@` → `%40`).
-
-Apply Alembic migrations and launch the API:
-```bash
-alembic upgrade head
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-### 2. Frontend Setup (React + Vite)
-```bash
-cp .env.example .env.local
-npm install
-npm run dev
-```
-
-Open:
-* **Developer Portal:** `http://localhost:5173/login`
-* **Super Admin Console:** `http://localhost:5173/admin/login`
-* **Health & OpenAPI Docs:** `http://127.0.0.1:8000/api/health` · `http://127.0.0.1:8000/docs`
-
-### 3. Docker Compose (PostgreSQL + Redis + Celery + Nginx)
-```bash
-docker compose up --build
-```
-
----
-
-## Testing & Quality Checks
-
-```bash
-# Backend integration & governance suite (33 tests)
-cd backend && pytest -v
-
-# Frontend lint, TypeScript check, tests & production build
-npm run lint
-npx tsc -b --noEmit
-npm test
-npm run build
-
-# Terraform formatting validation
-terraform fmt -check -recursive terraform
-```
-
----
-
-## Documentation
-
-* **Architecture:** [Provisioning Architecture](./docs/PROVISIONING_ARCHITECTURE.md)
-* **CI/CD & Keyless AWS:** [GitHub Actions Architecture](./docs/ci-cd/github-actions-architecture.md) · [AWS OIDC Setup](./docs/ci-cd/aws-oidc-setup.md) · [Terraform Deployment](./docs/ci-cd/terraform-deployment.md) · [Deployment Recovery](./docs/ci-cd/deployment-recovery.md)
-* **Monitoring & Governance:** [Monitoring Architecture](./docs/monitoring/monitoring-architecture.md) · [Least-Privilege IAM Policies](./docs/monitoring/iam-permissions.md) · [CloudWatch Setup](./docs/monitoring/cloudwatch-setup.md) · [CloudWatch Agent](./docs/monitoring/cloudwatch-agent.md) · [SNS Notifications](./docs/monitoring/sns-notifications.md) · [Cost & Budgets](./docs/monitoring/cost-and-budgets.md) · [Troubleshooting](./docs/monitoring/troubleshooting.md)
+</details>
