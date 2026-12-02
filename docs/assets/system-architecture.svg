@@ -1,152 +1,272 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="100%" height="auto" role="img" aria-label="CloudPro System Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="100%" height="auto" role="img" aria-label="CloudPro Cloud Architecture Diagram with Service Logos">
   <defs>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#E2E8F0"/>
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
     </marker>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
     </marker>
-    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7B42BC"/>
     </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
     </marker>
   </defs>
 
-  <!-- Canvas Background -->
-  <rect x="0" y="0" width="1120" height="640" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1200" height="700" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1200" height="700" rx="16" fill="url(#dot-grid)"/>
 
-  <!-- Header -->
-  <text x="32" y="38" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F172A">CloudPro — End-to-End Platform Architecture</text>
-  <text x="32" y="58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#64748B">Self-Service AWS Provisioning, Policy Governance, CloudWatch Telemetry &amp; Keyless OIDC CI/CD</text>
+  <!-- Header with CloudPro Logo -->
+  <rect x="34" y="20" width="42" height="42" rx="11" fill="#2563EB"/>
+  <path d="M48 48h16a5 5 0 0 0 1-9.9 6.5 6.5 0 0 0-12.5-1.5A4.5 4.5 0 0 0 48 48z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="88" y="38" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#0F172A">CloudPro — Cloud Infrastructure Platform Architecture</text>
+  <text x="88" y="58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" fill="#64748B">React + TypeScript • FastAPI • Supabase PostgreSQL • Terraform • AWS CloudWatch &amp; Cost Explorer • GitHub Actions OIDC</text>
 
-  <!-- Column 1: Web Portals -->
-  <rect x="28" y="78" width="210" height="390" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
-  <text x="44" y="102" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#1D4ED8" letter-spacing="0.6">WEB PORTALS (REACT + TS)</text>
+  <!-- ==================== TIER 1: CLIENTS (REACT + TS) ==================== -->
+  <rect x="34" y="88" width="224" height="392" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.8"/>
+  <rect x="34" y="88" width="224" height="46" rx="14" fill="#EFF6FF"/>
+  <!-- React Atom Logo -->
+  <g transform="translate(56, 111)">
+    <circle cx="0" cy="0" r="2.6" fill="#087EA4"/>
+    <ellipse cx="0" cy="0" rx="11" ry="4.3" fill="none" stroke="#087EA4" stroke-width="1.5"/>
+    <ellipse cx="0" cy="0" rx="11" ry="4.3" transform="rotate(60)" fill="none" stroke="#087EA4" stroke-width="1.5"/>
+    <ellipse cx="0" cy="0" rx="11" ry="4.3" transform="rotate(120)" fill="none" stroke="#087EA4" stroke-width="1.5"/>
+  </g>
+  <!-- TS Logo Badge -->
+  <rect x="74" y="100" width="22" height="22" rx="4" fill="#3178C6"/>
+  <text x="85" y="115" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="800" fill="#FFFFFF">TS</text>
+  <text x="104" y="115" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A">React + TypeScript</text>
 
-  <rect x="42" y="122" width="182" height="145" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
-  <rect x="42" y="122" width="182" height="28" rx="10" fill="#2563EB"/>
-  <text x="133" y="140" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Developer Portal</text>
-  <text x="54" y="170" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Route: /login</text>
-  <text x="54" y="190" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Request EC2, S3, RDS</text>
-  <text x="54" y="210" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Live Deployment Logs</text>
-  <text x="54" y="230" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• CloudWatch Metrics</text>
-  <text x="54" y="250" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• First-Login PW Reset</text>
+  <!-- Developer Portal Card -->
+  <rect x="48" y="150" width="196" height="142" rx="10" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1.4"/>
+  <rect x="48" y="150" width="196" height="28" rx="10" fill="#2563EB"/>
+  <text x="146" y="168" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Developer Portal (/login)</text>
+  <text x="60" y="198" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Request EC2, S3 &amp; RDS</text>
+  <text x="60" y="218" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Live Provisioning Logs</text>
+  <text x="60" y="238" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• CloudWatch Resource Stats</text>
+  <text x="60" y="258" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• First-Login Password Reset</text>
+  <text x="60" y="278" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• AWS Live Status Sync</text>
 
-  <rect x="42" y="286" width="182" height="162" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
-  <rect x="42" y="286" width="182" height="28" rx="10" fill="#0A1B47"/>
-  <text x="133" y="304" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Super Admin Console</text>
-  <text x="54" y="334" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Route: /admin/login</text>
-  <text x="54" y="354" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Approval &amp; Apply Gate</text>
-  <text x="54" y="374" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Users &amp; Discipline Tags</text>
-  <text x="54" y="394" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Quotas, Cost &amp; Security</text>
-  <text x="54" y="414" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• AWS Drift Sync &amp; Destroy</text>
+  <!-- Admin Console Card -->
+  <rect x="48" y="310" width="196" height="154" rx="10" fill="#F8FAFC" stroke="#BFDBFE" stroke-width="1.4"/>
+  <rect x="48" y="310" width="196" height="28" rx="10" fill="#0A1B47"/>
+  <text x="146" y="328" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Super Admin (/admin)</text>
+  <text x="60" y="358" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Approval &amp; Apply Gate</text>
+  <text x="60" y="378" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Invite Users &amp; Role Tags</text>
+  <text x="60" y="398" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Quotas, SKUs &amp; Security</text>
+  <text x="60" y="418" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Cost Explorer &amp; Alerts</text>
+  <text x="60" y="438" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Terraform Destroy &amp; Drift</text>
 
-  <!-- Column 2: FastAPI Control Plane -->
-  <rect x="286" y="78" width="248" height="390" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
-  <text x="302" y="102" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#047857" letter-spacing="0.6">FASTAPI CONTROL PLANE</text>
+  <!-- ==================== TIER 2: FASTAPI + SUPABASE ==================== -->
+  <!-- FastAPI Box -->
+  <rect x="304" y="88" width="276" height="248" rx="14" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.8"/>
+  <rect x="304" y="88" width="276" height="46" rx="14" fill="#ECFDF5"/>
+  <!-- FastAPI Lightning Circle Logo -->
+  <circle cx="328" cy="111" r="13" fill="#059669"/>
+  <polygon points="330,101 322,113 328,113 326,121 335,109 329,109" fill="#FFFFFF"/>
+  <text x="350" y="109" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#065F46">FastAPI Control Plane</text>
+  <text x="350" y="124" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#047857">Python • Pydantic v2 • Uvicorn</text>
 
-  <rect x="300" y="120" width="220" height="72" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
-  <text x="312" y="142" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Auth, RBAC &amp; Onboarding</text>
-  <text x="312" y="160" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">JWT + Refresh Token Rotation</text>
-  <text x="312" y="176" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Invite-Only &amp; Forced PW Reset</text>
+  <rect x="318" y="148" width="248" height="38" rx="8" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="330" y="165" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#064E3B">Auth, RBAC &amp; Invite-Only Gate</text>
+  <text x="330" y="180" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">JWT Rotation • First-Login Password Reset</text>
 
-  <rect x="300" y="204" width="220" height="72" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
-  <text x="312" y="226" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Policy &amp; Quota Engine</text>
-  <text x="312" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Approved Regions, SKUs &amp; EBS Caps</text>
-  <text x="312" y="260" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Re-validated Before Approval</text>
+  <rect x="318" y="194" width="248" height="38" rx="8" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="330" y="211" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#064E3B">Policy, SKU &amp; Quota Validator</text>
+  <text x="330" y="226" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Regions, EBS Limits, S3 Tiers &amp; Dev Quotas</text>
 
-  <rect x="300" y="288" width="220" height="78" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
-  <text x="312" y="310" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Observability &amp; Governance</text>
-  <text x="312" y="328" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">CloudWatch Reader, Cost &amp; Security</text>
-  <text x="312" y="344" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">JSON Logger + Secret Redaction</text>
-  <text x="312" y="358" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">/health/live &amp; /health/ready Probes</text>
+  <rect x="318" y="240" width="248" height="38" rx="8" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="330" y="257" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#064E3B">CloudWatch, Cost &amp; Security APIs</text>
+  <text x="330" y="272" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">boto3 Metrics • Secret Redacting Logger</text>
 
-  <rect x="300" y="378" width="220" height="74" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
-  <text x="312" y="400" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">Lifecycle &amp; Drift Sync</text>
-  <text x="312" y="418" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Live EC2 / S3 / RDS State Check</text>
-  <text x="312" y="434" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Safe Plan Retries &amp; Destroy Gate</text>
+  <rect x="318" y="286" width="248" height="38" rx="8" fill="#F8FAFC" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="330" y="303" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#064E3B">AWS Drift Sync &amp; Destroy API</text>
+  <text x="330" y="318" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Live State Check • Health Probes (/health/ready)</text>
 
-  <!-- Column 3: Data & Terraform Execution -->
-  <rect x="582" y="78" width="246" height="390" rx="12" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.5"/>
-  <text x="598" y="102" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#6D28D9" letter-spacing="0.6">DATABASE &amp; TERRAFORM ENGINE</text>
+  <!-- Supabase PostgreSQL Box -->
+  <rect x="304" y="352" width="276" height="128" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.8"/>
+  <rect x="304" y="352" width="276" height="44" rx="14" fill="#EFF6FF"/>
+  <!-- Supabase Bolt + Postgres DB Icon -->
+  <rect x="318" y="362" width="24" height="24" rx="6" fill="#3ECF8E"/>
+  <polygon points="331,365 324,375 330,375 328,383 336,373 330,373" fill="#FFFFFF"/>
+  <rect x="346" y="362" width="24" height="24" rx="6" fill="#336791"/>
+  <ellipse cx="358" cy="369" rx="6.5" ry="2.6" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <path d="M351.5 369v9c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6v-9" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="378" y="372" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1E3A8A">Supabase PostgreSQL</text>
+  <text x="378" y="387" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#3B82F6">SQLAlchemy + Alembic (0001–0004)</text>
 
-  <rect x="596" y="120" width="218" height="106" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
-  <rect x="596" y="120" width="218" height="28" rx="10" fill="#1E40AF"/>
-  <text x="705" y="138" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Supabase PostgreSQL</text>
-  <text x="608" y="168" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• SQLAlchemy ORM + psycopg SSL</text>
-  <text x="608" y="186" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• Alembic Migrations (0001–0004)</text>
-  <text x="608" y="204" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• Requests, Jobs, Logs &amp; Audits</text>
+  <text x="320" y="416" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• SSL Session &amp; PgBouncer Pooler</text>
+  <text x="320" y="436" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Atomic Request + Deployment Tx</text>
+  <text x="320" y="456" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Inventory, Logs, Audits &amp; Alerts</text>
 
-  <rect x="596" y="242" width="218" height="110" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
-  <rect x="596" y="242" width="218" height="28" rx="10" fill="#6D28D9"/>
-  <text x="705" y="260" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Terraform Worker Runner</text>
-  <text x="608" y="290" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• Celery + Redis / Thread Dispatch</text>
-  <text x="608" y="308" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• Per-Job Isolated Workspaces</text>
-  <text x="608" y="326" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• fmt → init → plan → apply Gate</text>
-  <text x="608" y="344" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#334155">• S3 Remote or Local State Mode</text>
+  <!-- ==================== TIER 3: CELERY + TERRAFORM ==================== -->
+  <!-- Worker Queue Box -->
+  <rect x="626" y="88" width="234" height="122" rx="14" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.8"/>
+  <rect x="626" y="88" width="234" height="42" rx="14" fill="#FEF2F2"/>
+  <!-- Redis / Worker Stack Logo -->
+  <rect x="640" y="97" width="24" height="24" rx="6" fill="#DC382D"/>
+  <polygon points="652,101 660,105 652,109 644,105" fill="#FFFFFF"/>
+  <polyline points="644,110 652,114 660,110" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+  <polyline points="644,115 652,119 660,115" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="672" y="108" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#991B1B">Async Worker Queue</text>
+  <text x="672" y="122" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#B91C1C">Celery + Redis / Thread Mode</text>
+  <text x="642" y="152" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Plan &amp; Apply Task Dispatch</text>
+  <text x="642" y="172" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Idempotent Job Locking</text>
+  <text x="642" y="192" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#334155">• Bounded Pre-Apply Retries</text>
 
-  <rect x="596" y="368" width="218" height="84" rx="10" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.2"/>
-  <text x="608" y="390" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#5B21B6">Reusable IaC Modules</text>
-  <text x="608" y="410" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">ec2  •  s3  •  rds</text>
-  <text x="608" y="430" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">networking  •  monitoring</text>
+  <!-- Terraform Engine Box -->
+  <rect x="626" y="226" width="234" height="254" rx="14" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.8"/>
+  <rect x="626" y="226" width="234" height="46" rx="14" fill="#F5F3FF"/>
+  <!-- HashiCorp Terraform Authentic Isometric Polygon Logo -->
+  <g transform="translate(640, 236)">
+    <polygon points="0,2 8,6.5 8,15.5 0,11" fill="#7B42BC"/>
+    <polygon points="9.5,7.3 17.5,11.8 17.5,20.8 9.5,16.3" fill="#7B42BC"/>
+    <polygon points="19,11.8 27,7.3 27,16.3 19,20.8" fill="#5C4EE5"/>
+    <polygon points="9.5,17.8 17.5,22.3 17.5,31.3 9.5,26.8" fill="#7B42BC"/>
+  </g>
+  <text x="674" y="247" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#4C1D95">Terraform Engine</text>
+  <text x="674" y="262" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#6D28D9">Terraform &gt;= 1.10 • AWS ~> 5.0</text>
 
-  <!-- Column 4: AWS Cloud -->
-  <rect x="876" y="78" width="216" height="390" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
-  <text x="892" y="102" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#B45309" letter-spacing="0.6">AMAZON WEB SERVICES</text>
+  <text x="642" y="294" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">1. Isolated Job Workspaces</text>
+  <text x="642" y="314" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">2. fmt → init → validate → plan</text>
+  <text x="642" y="334" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">3. Admin PLAN_REVIEW Gate</text>
+  <text x="642" y="354" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">4. apply / destroy Lifecycle</text>
+  <text x="642" y="374" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#475569">5. S3 Remote or Local State</text>
 
-  <rect x="890" y="120" width="188" height="72" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
-  <text x="902" y="142" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400E">EC2 &amp; VPC Networking</text>
-  <text x="902" y="160" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Encrypted gp3 EBS, IMDSv2</text>
-  <text x="902" y="176" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Isolated Subnets &amp; SGs</text>
+  <rect x="640" y="392" width="206" height="72" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+  <text x="652" y="410" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#5B21B6">Modular IaC Library</text>
+  <rect x="652" y="420" width="42" height="18" rx="4" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="673" y="432" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">ec2</text>
+  <rect x="700" y="420" width="38" height="18" rx="4" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="719" y="432" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">s3</text>
+  <rect x="744" y="420" width="40" height="18" rx="4" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="764" y="432" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">rds</text>
+  <rect x="652" y="442" width="84" height="18" rx="4" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="694" y="454" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">networking</text>
+  <rect x="742" y="442" width="86" height="18" rx="4" fill="#FFFFFF" stroke="#C4B5FD"/>
+  <text x="785" y="454" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">monitoring</text>
 
-  <rect x="890" y="204" width="188" height="72" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
-  <text x="902" y="226" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400E">S3 &amp; Managed RDS</text>
-  <text x="902" y="244" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Private Buckets, SSE &amp; TLS</text>
-  <text x="902" y="260" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Encrypted DB + Secrets Mgr</text>
+  <!-- ==================== TIER 4: AWS CLOUD BOUNDARY ==================== -->
+  <rect x="904" y="88" width="262" height="392" rx="14" fill="#FFFFFF" stroke="#232F3E" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- AWS Header Pill + Smile -->
+  <rect x="918" y="96" width="128" height="30" rx="8" fill="#232F3E"/>
+  <text x="944" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">aws</text>
+  <path d="M936 118c7 5 18 5 26 0" fill="none" stroke="#FF9900" stroke-width="2" stroke-linecap="round"/>
+  <text x="974" y="115" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AWS Cloud</text>
+  <text x="1056" y="115" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#475569">eu-west-1</text>
 
-  <rect x="890" y="288" width="188" height="78" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
-  <text x="902" y="310" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400E">CloudWatch &amp; SNS</text>
-  <text x="902" y="328" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">EC2 / RDS / S3 Metrics</text>
-  <text x="902" y="344" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">CWAgent, Alarms &amp; Logs</text>
-  <text x="902" y="358" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">SNS Topic Alert Delivery</text>
+  <!-- EC2 Icon Card -->
+  <rect x="918" y="138" width="234" height="72" rx="10" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.3"/>
+  <rect x="930" y="152" width="40" height="40" rx="8" fill="#ED7100"/>
+  <!-- EC2 CPU chip lines -->
+  <rect x="941" y="163" width="18" height="18" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <line x1="946" y1="159" x2="946" y2="163" stroke="#FFFFFF" stroke-width="1.6"/>
+  <line x1="954" y1="159" x2="954" y2="163" stroke="#FFFFFF" stroke-width="1.6"/>
+  <line x1="946" y1="181" x2="946" y2="185" stroke="#FFFFFF" stroke-width="1.6"/>
+  <line x1="954" y1="181" x2="954" y2="185" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="980" y="164" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#9A3412">Amazon EC2 &amp; VPC</text>
+  <text x="980" y="180" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Encrypted gp3 EBS • IMDSv2</text>
+  <text x="980" y="195" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">VPC, Subnets &amp; Security Groups</text>
 
-  <rect x="890" y="378" width="188" height="74" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
-  <text x="902" y="400" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400E">Cost Explorer &amp; IAM</text>
-  <text x="902" y="418" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Live UnblendedCost &amp; Tags</text>
-  <text x="902" y="434" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#475569">Least-Privilege Role Trust</text>
+  <!-- S3 Icon Card -->
+  <rect x="918" y="220" width="234" height="72" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.3"/>
+  <rect x="930" y="234" width="40" height="40" rx="8" fill="#3F8624"/>
+  <!-- S3 Bucket icon -->
+  <ellipse cx="950" cy="246" rx="9" ry="3.5" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <path d="M941 246l2 15c0 1.8 3.1 3 7 3s7-1.2 7-3l2-15" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="980" y="246" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">Amazon S3</text>
+  <text x="980" y="262" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">AES256 Encryption • TLS Policy</text>
+  <text x="980" y="277" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">BlockPublicAccess Enforced</text>
 
-  <!-- Bottom Band: GitHub Actions CI/CD -->
-  <rect x="28" y="492" width="1064" height="124" rx="12" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="46" y="518" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" letter-spacing="0.6">GITHUB ACTIONS CI/CD PIPELINE (7 REUSABLE WORKFLOWS)</text>
+  <!-- RDS Icon Card -->
+  <rect x="918" y="302" width="234" height="72" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <rect x="930" y="316" width="40" height="40" rx="8" fill="#3B48CC"/>
+  <ellipse cx="950" cy="328" rx="9" ry="3.4" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <path d="M941 328v14c0 1.8 4 3.4 9 3.4s9-1.6 9-3.4v-14" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="980" y="328" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E3A8A">Amazon RDS</text>
+  <text x="980" y="344" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">PostgreSQL / MySQL / MariaDB</text>
+  <text x="980" y="359" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Private Subnets • Secrets Mgr</text>
 
-  <rect x="46" y="534" width="240" height="66" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-  <text x="58" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#60A5FA">Frontend &amp; Backend CI</text>
-  <text x="58" y="574" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Oxlint, TypeScript, Vite Build</text>
-  <text x="58" y="590" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">33 Pytest Integration Tests</text>
+  <!-- CloudWatch + SNS + Cost Icon Card -->
+  <rect x="918" y="384" width="234" height="82" rx="10" fill="#FDF2F8" stroke="#F9A8D4" stroke-width="1.3"/>
+  <rect x="930" y="402" width="40" height="40" rx="8" fill="#E7157B"/>
+  <!-- Pulse + Magnifier -->
+  <polyline points="937,424 943,424 947,414 952,431 956,421 963,421" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="980" y="408" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#9D174D">CloudWatch, SNS &amp; Cost</text>
+  <text x="980" y="424" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Metrics, CWAgent &amp; Log Groups</text>
+  <text x="980" y="439" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Alarms → SNS Topic Alerts</text>
+  <text x="980" y="454" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" fill="#475569">Cost Explorer &amp; IAM Role Trust</text>
 
-  <rect x="306" y="534" width="240" height="66" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-  <text x="318" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#34D399">Terraform &amp; Security CI</text>
-  <text x="318" y="574" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">terraform fmt &amp; validate</text>
-  <text x="318" y="590" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">IaC Misconfig &amp; Secret Scan</text>
+  <!-- ==================== TIER 5: BOTTOM CI/CD (GITHUB ACTIONS + DOCKER + OIDC) ==================== -->
+  <rect x="34" y="506" width="1132" height="172" rx="14" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
+  <!-- GitHub Octocat-style workflow icon -->
+  <circle cx="64" cy="534" r="14" fill="#FFFFFF"/>
+  <circle cx="64" cy="531" r="4" fill="#0F172A"/>
+  <path d="M56 542c1.5-4 14.5-4 16 0" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Docker Whale Badge -->
+  <rect x="86" y="520" width="28" height="28" rx="7" fill="#2496ED"/>
+  <rect x="92" y="527" width="4" height="4" fill="#FFFFFF"/>
+  <rect x="97" y="527" width="4" height="4" fill="#FFFFFF"/>
+  <rect x="102" y="527" width="4" height="4" fill="#FFFFFF"/>
+  <path d="M90 534h19c-.8 5-4.5 7-10 7-4.5 0-8-2-9-7z" fill="#FFFFFF"/>
+  <text x="124" y="539" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">CI/CD &amp; CONTAINER DELIVERY (7 GITHUB ACTIONS WORKFLOWS + AWS OIDC)</text>
 
-  <rect x="566" y="534" width="240" height="66" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-  <text x="578" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#A78BFA">Docker &amp; DB Deploy</text>
-  <text x="578" y="574" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Multi-Stage Non-Root Images</text>
-  <text x="578" y="590" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Alembic Gate &amp; /api/health Check</text>
+  <rect x="52" y="562" width="256" height="96" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+  <text x="66" y="586" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#60A5FA">Frontend &amp; Backend CI</text>
+  <text x="66" y="606" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Oxlint + TypeScript + Vite Build</text>
+  <text x="66" y="624" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• 33 Pytest Integration Tests</text>
+  <text x="66" y="642" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Enforced SQLite FK Constraints</text>
 
-  <rect x="826" y="534" width="248" height="66" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-  <text x="838" y="556" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FBBF24">Keyless AWS OIDC Deploy</text>
-  <text x="838" y="574" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">id-token: write → STS AssumeRole</text>
-  <text x="838" y="590" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">Manual Prod Approval Gates</text>
+  <rect x="328" y="562" width="256" height="96" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+  <text x="342" y="586" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#34D399">Terraform &amp; Security Scan</text>
+  <text x="342" y="606" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• terraform fmt &amp; validate CI</text>
+  <text x="342" y="624" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• IaC Misconfiguration Checks</text>
+  <text x="342" y="642" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Secret &amp; Credential Scanning</text>
 
-  <!-- Connecting Arrows -->
-  <line x1="238" y1="195" x2="284" y2="195" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <line x1="238" y1="365" x2="284" y2="365" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <line x1="534" y1="173" x2="580" y2="173" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)"/>
-  <line x1="534" y1="295" x2="580" y2="295" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow-purple)"/>
-  <line x1="828" y1="295" x2="874" y2="295" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
-  <line x1="950" y1="492" x2="950" y2="469" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
-  <line x1="410" y1="492" x2="410" y2="469" stroke="#475569" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+  <rect x="604" y="562" width="256" height="96" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="586" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#38BDF8">Docker &amp; App Deploy</text>
+  <text x="618" y="606" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Multi-Stage Non-Root Dockerfiles</text>
+  <text x="618" y="624" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Alembic Migration Gate</text>
+  <text x="618" y="642" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Live /api/health Verification</text>
+
+  <rect x="880" y="562" width="268" height="96" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+  <text x="894" y="586" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#FBBF24">Keyless AWS OIDC Deploy</text>
+  <text x="894" y="606" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• id-token: write (Zero Static Keys)</text>
+  <text x="894" y="624" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• STS AssumeRoleWithWebIdentity</text>
+  <text x="894" y="642" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.5" fill="#CBD5E1">• Manual Prod Environment Gate</text>
+
+  <!-- ==================== CONNECTORS ==================== -->
+  <!-- Portals -> FastAPI -->
+  <line x1="258" y1="215" x2="302" y2="215" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <line x1="258" y1="315" x2="302" y2="255" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="280" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1D4ED8">JWT</text>
+
+  <!-- FastAPI <-> Supabase -->
+  <line x1="442" y1="336" x2="442" y2="350" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>
+
+  <!-- FastAPI -> Worker Queue & Terraform -->
+  <line x1="580" y1="150" x2="624" y2="150" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <line x1="580" y1="295" x2="624" y2="295" stroke="#7B42BC" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+  <!-- Worker -> Terraform -->
+  <line x1="743" y1="210" x2="743" y2="224" stroke="#7B42BC" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+  <!-- Terraform -> AWS Resources -->
+  <line x1="860" y1="250" x2="902" y2="174" stroke="#EA580C" stroke-width="2" marker-end="url(#arr-orange)"/>
+  <line x1="860" y1="265" x2="902" y2="256" stroke="#EA580C" stroke-width="2" marker-end="url(#arr-orange)"/>
+  <line x1="860" y1="280" x2="902" y2="338" stroke="#EA580C" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+  <!-- FastAPI Monitoring -> CloudWatch/Cost -->
+  <path d="M580,260 C600,260 600,492 885,492 C896,492 896,428 902,428" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-emerald)"/>
+
+  <!-- OIDC -> AWS Cloud -->
+  <line x1="1014" y1="506" x2="1014" y2="482" stroke="#D97706" stroke-width="2.2" marker-end="url(#arr-orange)"/>
 </svg>
